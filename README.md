@@ -37,13 +37,32 @@ OTT·음악·AI 도구·클라우드 등 흩어진 구독을 **자연어나 결�
 - [ ] 구현 결과물: 이 저장소 링크 + README + 실행 방법/URL
 - [ ] 전부 `AI공모전_작품명_참가자명.zip` 하나로 압축, 메일 제목 `[AI 공모전] 작품명_참가자명`
 
-## 폴더 구조 (초안)
+## 실행 방법
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env        # .env 에 ANTHROPIC_API_KEY 입력 (절대 커밋 금지)
+streamlit run src/app.py    # 브라우저에서 http://localhost:8501
+pytest                      # API 없이 계산·도구·에이전트 루프 테스트
+```
+
+- 처음 실행하면 시연용 가상 구독 5개가 자동으로 들어갑니다 (`data/subscriptions.db`, 지우면 다시 생성).
+- 모델은 `.env`의 `SUBAGENT_MODEL`로 바꿀 수 있습니다 (기본 `claude-opus-5-5`, 비용을 줄이려면 `claude-haiku-5-5`).
+- Streamlit Cloud 배포 시 키는 앱 설정의 Secrets에 `ANTHROPIC_API_KEY = "..."`로 넣습니다.
+
+## 구조
 
 ```
-docs/       로드맵·JSON 규격·회의록·제출 자료
-data/       서비스명 사전, 고정 환율표, 샘플 결제 자료(가상)와 정답 라벨
-src/        에이전트·도구·Streamlit 화면 코드
-demo/       시연용 입력 예시
+src/app.py                 Streamlit 화면 (대화, 현황, 승인 카드, 처리 과정 보기)
+src/subagent/agent.py      에이전트 루프: Claude가 도구를 고르고, 결과를 받아 답함
+src/subagent/tools.py      도구 9개. 데이터를 바꾸는 도구는 '승인 대기'만 만듦
+src/subagent/calc.py       금액·날짜·목표 예산 조합 계산 (LLM이 아니라 코드)
+src/subagent/catalog.py    서비스명 사전, 고정 환율표
+src/subagent/store.py      SQLite 저장, 변경 이력
+src/subagent/seed.py       시연용 가상 데이터
+data/sample_inputs.md      시연·테스트용 입력 예시
+docs/                      로드맵·JSON 규격·AI 사용 기록
+tests/                     pytest
 ```
 
 ## 팀 작업 규칙
