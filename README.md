@@ -48,7 +48,7 @@ pytest                      # API 없이 계산·도구·에이전트 루프 테
 
 - 처음 실행하면 시연용 가상 구독 5개가 자동으로 들어갑니다 (`data/subscriptions.db`, 지우면 다시 생성).
 - 모델은 `.env`의 `SUBAGENT_MODEL`로 바꿀 수 있습니다 (기본 `claude-opus-5-5`, 비용을 줄이려면 `claude-haiku-5-5`).
-- Streamlit Cloud 배포 시 키는 앱 설정의 Secrets에 `ANTHROPIC_API_KEY = "..."`로 넣습니다.
+- 배포 방법: [docs/deploy.md](docs/deploy.md) (Streamlit Community Cloud, 키는 Secrets에만)
 
 ## 구조
 
