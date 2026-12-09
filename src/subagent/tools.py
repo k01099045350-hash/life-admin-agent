@@ -6,7 +6,7 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import date
 
-from . import calc
+from . import calc, ics
 from .catalog import normalize_service, to_krw, FX_BASE_DATE
 from .models import Subscription, REQUIRED_FIELDS
 from .store import Store
@@ -83,6 +83,9 @@ TOOLS = [
     _tool("suggest_budget_plans",
           "목표 월 구독료 이하가 되는 해지 조합을 체감 활용도를 고려해 최대 3개 계산한다. 데이터는 바뀌지 않는다.",
           {"goal_monthly_krw": {"type": "integer"}}),
+    _tool("prepare_calendar",
+          "다가오는 결제일·무료체험 종료일을 알림 포함 캘린더(.ics) 파일로 준비한다. 사용자는 화면의 '캘린더 내려받기' 버튼으로 받는다.",
+          {"remind_days": {"type": "integer", "description": "결제 며칠 전에 알릴지 (기본 3)"}}),
     _tool(
         "propose_changes",
         "구독 해지 처리나 정보 수정을 승인 대기 목록에 올린다. 사용자가 화면에서 승인해야 반영된다. "
@@ -131,6 +134,8 @@ class ToolExecutor:
         self.store = store
         self.today = today
         self.pending: list[PendingAction] = []
+        self.calendar_ics: str | None = None  # prepare_calendar 결과
+        self.extraction_log: list[dict] = []  # 정량 평가용: 추출된 항목(정규화 후) 기록
 
     def run(self, name: str, args: dict) -> dict:
         handler = getattr(self, f"_t_{name}", None)
@@ -156,6 +161,13 @@ class ToolExecutor:
 
     def _t_suggest_budget_plans(self, goal_monthly_krw: int) -> dict:
         return calc.budget_plans(self.store.list(), goal_monthly_krw)
+
+    def _t_prepare_calendar(self, remind_days: int) -> dict:
+        remind_days = min(max(remind_days, 0), 30)
+        text, events = ics.calendar_for(self.store.list(), self.today, remind_days)
+        self.calendar_ics = text
+        return {"events": [{"date": e["date"].isoformat(), "summary": e["summary"], "repeat": e["rrule"] or "한 번"} for e in events],
+                "instruction": "화면에 '캘린더 내려받기' 버튼이 생겼다고 안내하라. 휴대폰·구글 캘린더에서 파일을 열면 추가된다."}
 
     def _t_set_usage_levels(self, levels: list[dict]) -> dict:
         done = []
@@ -196,6 +208,7 @@ class ToolExecutor:
                 sub.amount_krw = to_krw(sub.amount, sub.currency)
             sub.missing_fields = missing
             entry = sub.to_dict()
+            self.extraction_log.append({**entry, "amount": it["amount"]})
             if name in existing:
                 entry["warning"] = "이미 등록된 서비스와 이름이 같음 (중복 등록 가능성)"
             (need_confirm if missing else ready).append(entry)

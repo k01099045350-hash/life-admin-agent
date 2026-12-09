@@ -16,7 +16,7 @@ try:
 except Exception:
     pass
 
-from subagent import calc, config  # noqa: E402
+from subagent import calc, config, ics  # noqa: E402
 from subagent.agent import SubscriptionAgent  # noqa: E402
 from subagent.seed import seed_if_empty  # noqa: E402
 from subagent.store import Store  # noqa: E402
@@ -56,6 +56,10 @@ with st.sidebar:
     st.subheader("다가오는 결제 (30일)")
     for u in calc.upcoming(subs, today, 30):
         st.write(f"D-{u['d_day']} · {u['service']} · {u['amount_krw']:,}원 ({u['kind']})")
+
+    cal_text, cal_events = ics.calendar_for(subs, today)
+    st.download_button("📅 캘린더 내려받기 (.ics)", cal_text.encode("utf-8"), file_name="구독_결제_알림.ics",
+                       mime="text/calendar", disabled=not cal_events, help="결제 3일 전, 무료체험 종료 1일 전에 알려줘요")
 
     st.subheader("전체 목록")
     st.dataframe(
