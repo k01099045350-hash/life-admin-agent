@@ -1,5 +1,10 @@
 # 배포 가이드 (Streamlit Community Cloud · 목표 12/13)
 
+## 현재 상태 (12/10)
+- 배포 완료: **https://subscription-agent.streamlit.app** (main 브랜치, `src/app.py`, Python 3.12)
+- Secrets에는 `SUBAGENT_MODEL`만 들어가 있음. API 키는 Kim 님이 앱 Settings → Secrets에 `ANTHROPIC_API_KEY = "..."` 한 줄을 추가하면 재시작 후 대화가 열림.
+- main에 push하면 자동으로 다시 배포됨.
+
 ## 준비물
 - GitHub 저장소: 이 저장소 (공개)
 - Claude API 키 (Kim 님 발급). **저장소에 절대 넣지 않고 Streamlit 설정의 Secrets에만 넣는다.**

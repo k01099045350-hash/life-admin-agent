@@ -5,6 +5,8 @@ OTT·음악·AI 도구·클라우드 등 흩어진 구독을 **자연어나 결�
 무료체험 종료·갱신일·중복 구독도 미리 알려 줍니다.
 
 > 세종사이버대학교 AI응용소프트웨어공학과 「일상을 바꿀 생성형 AI·AI 에이전트 활용 공모전」 출품작 (2인 팀)
+> 🔗 **배포 주소: https://subscription-agent.streamlit.app** (API 키 연결 전에는 대시보드만 보이고 대화는 잠겨 있음)
+>
 > 주제는 12/7 Claude·ChatGPT·Gemini 투표(3:0)로 확정. 로드맵: [docs/roadmap.md](docs/roadmap.md)
 
 ## 시연 시나리오
