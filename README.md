@@ -44,6 +44,7 @@ pip install -r requirements.txt
 cp .env.example .env        # .env 에 ANTHROPIC_API_KEY 입력 (절대 커밋 금지)
 streamlit run src/app.py    # 브라우저에서 http://localhost:8501
 pytest                      # API 없이 계산·도구·에이전트 루프 테스트
+python scripts/evaluate.py --split dev   # 정량 평가 (API 키 필요, --oracle 은 키 없이 채점기 점검)
 ```
 
 - 처음 실행하면 시연용 가상 구독 5개가 자동으로 들어갑니다 (`data/subscriptions.db`, 지우면 다시 생성).
@@ -55,11 +56,15 @@ pytest                      # API 없이 계산·도구·에이전트 루프 테
 ```
 src/app.py                 Streamlit 화면 (대화, 현황, 승인 카드, 처리 과정 보기)
 src/subagent/agent.py      에이전트 루프: Claude가 도구를 고르고, 결과를 받아 답함
-src/subagent/tools.py      도구 9개. 데이터를 바꾸는 도구는 '승인 대기'만 만듦
+src/subagent/tools.py      도구 10개. 데이터를 바꾸는 도구는 '승인 대기'만 만듦
 src/subagent/calc.py       금액·날짜·목표 예산 조합 계산 (LLM이 아니라 코드)
 src/subagent/catalog.py    서비스명 사전, 고정 환율표
 src/subagent/store.py      SQLite 저장, 변경 이력
 src/subagent/seed.py       시연용 가상 데이터
+src/subagent/ics.py        캘린더(.ics) 내보내기 (결제 3일 전·체험 종료 1일 전 알림)
+src/subagent/evaluation.py 정량 평가 채점 (필드별 정확도, 지어내기율, 누락 감지율)
+scripts/evaluate.py        정량 평가 실행
+data/eval/cases.jsonl      정답 라벨 (dev=개발용, test=발표용 평가, 동현 님이 30건으로 확장)
 data/sample_inputs.md      시연·테스트용 입력 예시
 docs/                      로드맵·JSON 규격·AI 사용 기록
 tests/                     pytest

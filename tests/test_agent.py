@@ -57,3 +57,19 @@ def test_tool_error_returned_to_model():
     client, m = fake_client(script)
     SubscriptionAgent(Store(), client=client, model="claude-haiku-5-5").send("x")
     assert m.calls[1]["messages"][-2]["content"][0]["is_error"] is True
+
+
+def test_extraction_log_feeds_evaluation():
+    from pathlib import Path
+    from subagent.evaluation import load_cases, score_case
+    case = load_cases(Path(__file__).resolve().parents[1] / "data/eval/cases.jsonl", "all")[1]  # 티빙 문자
+    item = dict(service_name="티빙", amount=13900, currency="KRW", billing_cycle="unknown", next_billing_date=None,
+                is_free_trial=False, trial_end_date=None, source_type="sms", source_excerpt="13,900원 티빙")
+    script = [
+        NS(stop_reason="tool_use", content=[NS(type="tool_use", id="t1", name="propose_add_subscriptions", input={"items": [item]})]),
+        NS(stop_reason="end_turn", content=[NS(type="text", text="결제 주기를 알려주세요")]),
+    ]
+    client, _ = fake_client(script)
+    agent = SubscriptionAgent(Store(), client=client, model="claude-haiku-5-5")
+    agent.send(case["input"])
+    assert score_case(case, agent.executor.extraction_log).exact

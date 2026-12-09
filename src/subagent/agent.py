@@ -124,4 +124,5 @@ _TOOL_LABEL = {
     "simulate_cancellation": "해지 시뮬레이션",
     "suggest_budget_plans": "목표 예산 조합 계산",
     "propose_changes": "변경안 → 승인 대기",
+    "prepare_calendar": "캘린더 파일 생성",
 }

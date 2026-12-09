@@ -1,6 +1,7 @@
 # 시연·테스트용 입력 예시 (전부 가상 데이터)
 
-> 동현 님이 정답 라벨과 함께 30건으로 늘릴 예정 (개발용 20 / 평가용 10).
+> 정답 라벨은 `data/eval/cases.jsonl`에 한 줄에 한 건씩 넣는다 (현재 6건 → 30건 목표, 개발용 dev 20 / 평가용 test 10).
+> 형식: `{"id", "split": "dev|test", "source_type": "manual|sms|email", "input": 원문, "expected": [정답 구독...]}`. 원문에 없는 값은 null 또는 "unknown".
 
 ## 대화 입력 (source_type: manual)
 - 넷플릭스 월 17,000원, 유튜브 프리미엄 월 14,900원, 어도비 연간 264,000원 이용 중이야
