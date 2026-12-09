@@ -52,7 +52,8 @@ TOOLS = [
                         "next_billing_date": {**_NULLABLE_STR, "description": "YYYY-MM-DD. 원문에 날짜가 있을 때만"},
                         "is_free_trial": {"type": "boolean"},
                         "trial_end_date": {**_NULLABLE_STR, "description": "YYYY-MM-DD"},
-                        "source_type": {"type": "string", "enum": ["chat", "sms", "email", "receipt"]},
+                        "source_type": {"type": "string", "enum": ["manual", "sms", "email"],
+                                        "description": "manual=대화로 직접 입력, sms=결제 문자, email=결제 안내 메일 붙여넣기"},
                         "source_excerpt": {"type": "string", "description": "판단 근거가 된 원문 일부"},
                     },
                     "required": ["service_name", "amount", "currency", "billing_cycle", "next_billing_date",
@@ -111,13 +112,18 @@ TOOLS = [
 
 @dataclass
 class PendingAction:
-    """승인 대기 중인 데이터 변경."""
+    """승인 대기 중인 데이터 변경. 금액은 모두 코드가 계산한 값."""
     kind: str  # "add" | "change"
     summary: str
     payload: list[dict]
     before_monthly_krw: int = 0
     after_monthly_krw: int = 0
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:8])
+
+    @property
+    def savings_monthly_krw(self) -> int:
+        """변경 전 - 변경 후 (등록처럼 지출이 늘면 음수)."""
+        return self.before_monthly_krw - self.after_monthly_krw
 
 
 class ToolExecutor:

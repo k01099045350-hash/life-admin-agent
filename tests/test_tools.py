@@ -10,7 +10,7 @@ from subagent.tools import ToolExecutor, TOOLS
 def item(**kw):
     base = dict(service_name="넷플릭스", amount=17000, currency="KRW", billing_cycle="monthly",
                 next_billing_date="2026-12-20", is_free_trial=False, trial_end_date=None,
-                source_type="chat", source_excerpt="넷플릭스 월 17,000원")
+                source_type="manual", source_excerpt="넷플릭스 월 17,000원")
     base.update(kw)
     return base
 
@@ -48,7 +48,7 @@ def test_change_requires_approval_and_reject(ex):
     seed_if_empty(ex.store)
     tving = next(s for s in ex.store.list() if s.service_name == "TVING")
     res = ex.run("propose_changes", {"changes": [dict(id=tving.id, action="cancel", amount=None, currency=None, billing_cycle=None, next_billing_date=None)], "reason": "활용도 낮음"})
-    assert res["staged_for_approval"]["simulation"]["monthly_saving_krw"] == 13900
+    assert res["staged_for_approval"]["simulation"]["savings_monthly_krw"] == 13900
     assert ex.store.get(tving.id).status == "active"
     ex.reject(res["staged_for_approval"]["pending_id"])
     assert not ex.pending and ex.store.get(tving.id).status == "active"
@@ -65,3 +65,14 @@ def test_usage_then_budget_plan(ex):
     plans = ex.run("suggest_budget_plans", {"goal_monthly_krw": 50000})
     assert plans["options"] and plans["options"][0]["after_monthly_krw"] <= 50000
     assert "TVING" in [c["service"] for c in plans["options"][0]["cancel"]]
+
+
+def test_source_type_enum_and_pending_savings(ex):
+    schema = next(t for t in TOOLS if t["name"] == "propose_add_subscriptions")["input_schema"]
+    assert schema["properties"]["items"]["items"]["properties"]["source_type"]["enum"] == ["manual", "sms", "email"]
+    seed_if_empty(ex.store)
+    tving = next(s for s in ex.store.list() if s.service_name == "TVING")
+    ex.run("propose_changes", {"changes": [dict(id=tving.id, action="cancel", amount=None, currency=None, billing_cycle=None, next_billing_date=None)], "reason": "x"})
+    assert ex.pending[-1].savings_monthly_krw == 13900
+    ex.run("propose_add_subscriptions", {"items": [item(service_name="멜론", amount=10900, source_type="email")]})
+    assert ex.pending[-1].savings_monthly_krw == -10900

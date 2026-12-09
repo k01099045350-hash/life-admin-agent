@@ -48,7 +48,7 @@ def test_simulate():
     subs = [sub("1", "a", 17000), sub("2", "b", 13900)]
     sim = calc.simulate(subs, ["2", "zzz"])
     assert sim["after_monthly_krw"] == 17000
-    assert sim["yearly_saving_krw"] == 13900 * 12
+    assert sim["savings_yearly_krw"] == 13900 * 12
     assert sim["unknown_ids"] == ["zzz"]
 
 
@@ -62,3 +62,12 @@ def test_budget_plans_respects_usage():
     assert {c["service"] for c in best["cancel"]} == {"TVING", "YouTube"}
     assert best["after_monthly_krw"] <= 50000
     assert calc.budget_plans(subs, 100000)["already_met"] is True
+
+
+def test_budget_option_savings_is_current_minus_after():
+    subs = [sub("1", "a", 17000, usage="high"), sub("2", "b", 13900, usage="low"), sub("3", "c", 24000, usage="low")]
+    plans = calc.budget_plans(subs, 30000)
+    for opt in plans["options"]:
+        assert opt["savings_monthly_krw"] == plans["current_monthly_krw"] - opt["after_monthly_krw"]
+        assert opt["savings_yearly_krw"] == opt["savings_monthly_krw"] * 12
+    assert plans["options"][0]["label"] == "안 1"

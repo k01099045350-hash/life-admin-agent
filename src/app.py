@@ -82,7 +82,13 @@ for role, text, trace in st.session_state.chat:
 for action in list(agent.pending):
     with st.container(border=True):
         st.markdown(f"**✋ 승인 대기:** {action.summary}")
-        st.write(f"월 구독료 {action.before_monthly_krw:,}원 → **{action.after_monthly_krw:,}원**")
+        m1, m2, m3 = st.columns(3)
+        m1.metric("지금 월 구독료", f"{action.before_monthly_krw:,}원")
+        m2.metric("변경 후", f"{action.after_monthly_krw:,}원")
+        if action.savings_monthly_krw >= 0:
+            m3.metric("월 절감액", f"{action.savings_monthly_krw:,}원", f"연 {action.savings_monthly_krw * 12:,}원")
+        else:
+            m3.metric("월 추가 지출", f"{-action.savings_monthly_krw:,}원")
         a, b = st.columns(2)
         if a.button("승인", key=f"ok_{action.id}", type="primary"):
             done = agent.executor.approve(action.id)

@@ -24,7 +24,7 @@ def demo_subscriptions() -> list[Subscription]:
             service_name=canonical, category=cat or "기타", amount=amount, currency=cur, billing_cycle=cycle,
             next_billing_date=(t + timedelta(days=nd)).isoformat() if nd is not None else None,
             is_free_trial=trial, trial_end_date=(t + timedelta(days=td)).isoformat() if td is not None else None,
-            source_type="chat", source_excerpt="시연용 기본 데이터",
+            source_type="manual", source_excerpt="시연용 기본 데이터",
         )
         s.amount_krw = to_krw(amount, cur)
         subs.append(s)

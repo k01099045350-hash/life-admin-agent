@@ -21,7 +21,7 @@ class Subscription:
     is_free_trial: bool = False
     trial_end_date: str | None = None
     payment_method: str | None = None
-    source_type: str = "chat"  # chat / sms / email / receipt
+    source_type: Literal["manual", "sms", "email"] = "manual"  # 직접 입력 / 결제 문자 / 결제 안내 메일(붙여넣기)
     source_excerpt: str | None = None
     usage_level: Usage | None = None
     status: Status = "active"

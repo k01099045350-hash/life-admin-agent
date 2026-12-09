@@ -128,8 +128,8 @@ def simulate(subs: list[Subscription], cancel_ids: list[str]) -> dict:
     return {
         "before_monthly_krw": before,
         "after_monthly_krw": after,
-        "monthly_saving_krw": before - after,
-        "yearly_saving_krw": (before - after) * 12,
+        "savings_monthly_krw": before - after,
+        "savings_yearly_krw": (before - after) * 12,
         "cancelled": [s.service_name for s in removed],
         "unknown_ids": unknown,
     }
@@ -154,13 +154,15 @@ def budget_plans(subs: list[Subscription], goal_monthly_krw: int, max_options: i
                 candidates.append((lost, r, saving - need, combo))
     candidates.sort(key=lambda c: (c[0], c[1], c[2]))
     options = []
-    for lost, r, over, combo in candidates[:max_options]:
-        saving = sum(monthly_krw(s) for s in combo)
+    for n, (lost, r, over, combo) in enumerate(candidates[:max_options], 1):
+        after = current - sum(monthly_krw(s) for s in combo)
         options.append({
+            "label": f"안 {n}",
             "cancel": [{"id": s.id, "service": s.service_name, "monthly_krw": monthly_krw(s),
                         "usage_level": s.usage_level or "unknown"} for s in combo],
-            "after_monthly_krw": current - saving,
-            "monthly_saving_krw": saving,
+            "after_monthly_krw": after,
+            "savings_monthly_krw": current - after,  # 현재 월 지출 - 변경 후 월 지출 (코드 계산)
+            "savings_yearly_krw": (current - after) * 12,
             "lost_usage_score": lost,
         })
     unknown_usage = [s.service_name for s in active if s.usage_level is None]
