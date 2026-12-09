@@ -71,6 +71,9 @@ with st.sidebar:
 # ---------------- 본문: 대화 ----------------
 st.title("💳 구독 정리 에이전트")
 st.caption("말로 등록하고, 결제 문자를 붙여넣고, 목표 금액에 맞춰 정리해 보세요. 모든 변경은 승인 후 반영돼요.")
+AI_READY = bool(os.getenv("ANTHROPIC_API_KEY"))
+if not AI_READY:
+    st.info("AI 연결을 준비하고 있어요. 지금은 왼쪽 현황과 캘린더 내려받기만 쓸 수 있어요.")
 
 for role, text, trace in st.session_state.chat:
     with st.chat_message(role):
@@ -125,6 +128,10 @@ elif clicked:
     user_text = clicked
 elif prompt:
     user_text = prompt
+
+if user_text and not AI_READY:
+    st.warning("아직 AI가 연결되지 않았어요. 잠시 후 다시 시도해 주세요.")
+    user_text = None
 
 if user_text:
     st.session_state.chat.append(("user", user_text, None))
